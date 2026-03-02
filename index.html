@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pain ménage — Recette interactive</title>
+  <style>
+    :root{
+      --bg:rgb(73, 57, 45);
+      --card:rgb(122, 107, 89);
+      --text:rgb(245, 245, 245);
+      --muted:rgb(129, 117, 99);
+      --accent:rgb(142, 125, 105);
+      --accent2:rgb(113, 97, 80);
+      --warn:rgb(240, 199, 120);
+      --danger:rgb(235, 120, 120);
+      --border:rgba(255, 255, 255, 0.1);
+      --shadow: 0 14px 44px rgba(0,0,0,.40);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); color:var(--text); line-height:1.45;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.60), rgba(0,0,0,.55)),
+        url('background.png') center / cover no-repeat fixed;
+      min-height:100vh;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width:1100px; margin:0 auto;
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .title{display:flex; flex-direction:column; gap:8px; min-width:min(520px, 100%);}
+    h1{margin:0; font-size:clamp(1.35rem,2.3vw,2rem); letter-spacing:.2px;}
+    .subtitle{color:var(--muted); max-width:75ch; margin:0;}
+    .pill-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:4px}
+    .pill{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      padding:8px 10px; border-radius:999px; color:var(--muted);
+      display:flex; gap:8px; align-items:center; font-size:.95rem;
+      backdrop-filter: blur(8px);
+    }
+    .pill b{color:var(--text); font-weight:700}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:4px}
+    button{
+      appearance:none; border:1px solid var(--border); background: rgba(255,255,255,.07);
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+      font-weight:700; backdrop-filter: blur(8px);
+    }
+    button:hover{background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.20);}
+    button:active{transform: translateY(1px);}
+    .btn-accent{border-color: rgba(255,255,255,.20); background: color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,.06));}
+    .btn-accent:hover{background: color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,.08));}
+    .btn-danger{border-color: rgba(255,255,255,.20); background: color-mix(in srgb, var(--danger) 22%, rgba(255,255,255,.06));}
+    .btn-danger:hover{background: color-mix(in srgb, var(--danger) 28%, rgba(255,255,255,.08));}
+
+    main{
+      max-width:1100px; margin:0 auto; padding: 10px 18px 40px;
+      display:grid; grid-template-columns: 1.05fr .95fr; gap:16px;
+    }
+    @media (max-width: 900px){ main{grid-template-columns:1fr;} }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .card h2{
+      margin:0; padding:14px 16px; font-size:1.05rem;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .card h2 small{color:var(--muted); font-weight:600}
+    .content{padding:14px 16px;}
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+    @media (max-width: 520px){ .grid2{grid-template-columns:1fr;} }
+    ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px;}
+    label.item{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px; border:1px solid var(--border);
+      border-radius:14px; background: rgba(0,0,0,.20);
+    }
+    input[type="checkbox"]{margin-top:3px; transform: scale(1.15);}
+    .item .txt{flex:1}
+    .item .txt .name{font-weight:800}
+    .item .txt .meta{color:var(--muted); font-size:.95rem; margin-top:3px}
+    .note{color:var(--muted); font-size:.95rem; margin-top:10px;
+      border-left:3px solid rgba(255,255,255,.22); padding-left:10px;}
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+    .field{
+      display:flex; flex-direction:column; gap:6px; min-width: 220px;
+      padding:10px; border-radius:14px; border:1px solid var(--border);
+      background: rgba(0,0,0,.20);
+    }
+    .field label{font-weight:800;}
+    .field input[type="number"]{
+      width: 140px;
+      padding:10px 10px; border-radius:12px; border:1px solid var(--border);
+      background: rgba(0,0,0,.25); color:var(--text);
+      font-family: var(--mono);
+      font-size: 1rem;
+      outline:none;
+    }
+    .field input[type="number"]:focus{border-color: rgba(255,255,255,.22);}
+    .small{font-size:.92rem; color:var(--muted)}
+
+    .badge{
+      font-family:var(--mono);
+      font-size:.82rem; color: rgba(255,255,255,.90);
+      border:1px solid var(--border);
+      border-radius:999px; padding:6px 10px; background: rgba(255,255,255,.06);
+      white-space:nowrap;
+    }
+
+    .timer{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      border-radius: 16px;
+      padding:12px 12px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .timer-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .timer-title{font-weight:900}
+    .time{font-family:var(--mono); font-size:1.35rem; letter-spacing:.5px;}
+    .timer-btns{display:flex; gap:10px; flex-wrap:wrap}
+    .progress{height:10px; border-radius:999px; background: rgba(255,255,255,.08);
+      overflow:hidden; border:1px solid var(--border);}
+    .bar{height:100%; width:0%; background: color-mix(in srgb, var(--accent2) 70%, white 10%);}
+
+    textarea{
+      width:100%; min-height:120px; resize:vertical;
+      border-radius: 14px; border:1px solid var(--border);
+      background: rgba(0,0,0,.25); color:var(--text);
+      padding:12px; outline:none;
+    }
+    textarea:focus{border-color: rgba(255,255,255,.22);}
+
+    .footer{max-width:1100px; margin:0 auto; padding: 0 18px 28px; color:var(--muted); font-size:.9rem;}
+    .toast{
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,.72);
+      border:1px solid var(--border);
+      border-radius: 999px;
+      padding:10px 14px;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      display:none;
+      max-width: min(92vw, 720px);
+      backdrop-filter: blur(10px);
+    }
+    .toast.show{display:block; animation: pop .2s ease;}
+    @keyframes pop{from{transform:translateX(-50%) translateY(8px); opacity:0} to{transform:translateX(-50%) translateY(0); opacity:1}}
+    a{color: color-mix(in srgb, var(--accent) 70%, white 10%);}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="title">
+      <h1>🥖 Pain ménage — Recette interactive</h1>
+      <p class="subtitle">
+        Choisis le <b>nombre de pains</b>, puis suis la check-list (ingrédients + étapes), avec minuteries pour les levées et la cuisson.
+      </p>
+
+      <div class="row">
+        <div class="field">
+          <label for="loaves">Nombre de pains</label>
+          <div class="row" style="gap:8px;">
+            <input id="loaves" type="number" min="1" step="1" value="1" inputmode="numeric" />
+            <button class="btn-accent" id="btnApply">Appliquer</button>
+          </div>
+          <div class="small">Les quantités se recalculent automatiquement.</div>
+        </div>
+
+        <div class="pill-row">
+          <div class="pill">Moule : <b>9×5 po</b> / pain</div>
+          <div class="pill">Four : <b>180°C (350°F)</b></div>
+          <div class="pill">Cuisson : <b>28–32 min</b></div>
+          <div class="pill">Temp. interne : <b>93–95°C</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-accent" id="btnSave">💾 Sauvegarder</button>
+      <button id="btnLoad">↩️ Restaurer</button>
+      <button class="btn-danger" id="btnResetAll">🧼 Réinitialiser</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Ingrédients -->
+    <section class="card">
+      <h2>
+        <span>🧾 Ingrédients</span>
+        <small><span id="loavesLabel">1</span> pain(s)</small>
+      </h2>
+      <div class="content">
+        <ul id="ingredients">
+          <li><label class="item"><input type="checkbox" data-key="ing_flour" />
+            <div class="txt"><div class="name">Farine blanche non blanchie — <span class="qty" data-base="500" data-unit="g">500</span> g</div>
+            <div class="meta">≈ <span class="qty" data-base="4" data-unit="tasses" data-precision="2">4</span> tasses (selon la farine et la mesure)</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="ing_milk" />
+            <div class="txt"><div class="name">Lait tiède — <span class="qty" data-base="325" data-unit="ml">325</span> ml</div>
+            <div class="meta">Cible : 38–40°C (tiède, pas chaud)</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="ing_butter" />
+            <div class="txt"><div class="name">Beurre fondu — <span class="qty" data-base="50" data-unit="g">50</span> g</div>
+            <div class="meta">≈ <span class="qty" data-base="0.25" data-unit="tasse" data-precision="2">0.25</span> tasse</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="ing_sugar" />
+            <div class="txt"><div class="name">Sucre — <span class="qty" data-base="40" data-unit="g">40</span> g</div>
+            <div class="meta">≈ <span class="qty" data-base="3" data-unit="c. à soupe" data-precision="2">3</span> c. à soupe</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="ing_yeast" />
+            <div class="txt"><div class="name">Levure sèche instantanée — <span class="qty" data-base="7" data-unit="g">7</span> g</div>
+            <div class="meta">≈ <span class="qty" data-base="1" data-unit="sachet" data-precision="2">1</span> sachet</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="ing_salt" />
+            <div class="txt"><div class="name">Sel — <span class="qty" data-base="7" data-unit="g">7</span> g</div>
+            <div class="meta">≈ <span class="qty" data-base="1.25" data-unit="c. à thé" data-precision="2">1.25</span> c. à thé</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="ing_egg" />
+            <div class="txt"><div class="name">Œuf — <span class="qty" data-base="1" data-unit="œuf" data-precision="2">1</span> (optionnel)</div>
+            <div class="meta">Recommandé pour plus de tendreté</div></div></label></li>
+        </ul>
+
+        <p class="note">
+          <b>Astuce pro :</b> si ta cuisine est froide, fais lever dans le four éteint avec la lumière allumée.
+          Pour une croûte ultra tendre, badigeonne de beurre fondu à la sortie.
+        </p>
+      </div>
+    </section>
+
+    <!-- Minuteries + Notes -->
+    <section class="card">
+      <h2>
+        <span>⏱️ Minuteries & Notes</span>
+        <small>levées + cuisson</small>
+      </h2>
+      <div class="content" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="grid2">
+          <div class="timer" data-timer="firstRise">
+            <div class="timer-top">
+              <div>
+                <div class="timer-title">1ʳᵉ levée</div>
+                <div class="small">Cible : 60–75 min</div>
+              </div>
+              <div class="time" id="t_firstRise">01:10:00</div>
+            </div>
+            <div class="progress"><div class="bar" id="b_firstRise"></div></div>
+            <div class="timer-btns">
+              <button class="btn-accent" data-action="start" data-timerid="firstRise">▶️ Démarrer</button>
+              <button data-action="pause" data-timerid="firstRise">⏸️ Pause</button>
+              <button data-action="reset" data-timerid="firstRise">🔄 Réinitialiser</button>
+            </div>
+          </div>
+
+          <div class="timer" data-timer="secondRise">
+            <div class="timer-top">
+              <div>
+                <div class="timer-title">2ᵉ levée</div>
+                <div class="small">Cible : 45–60 min</div>
+              </div>
+              <div class="time" id="t_secondRise">00:55:00</div>
+            </div>
+            <div class="progress"><div class="bar" id="b_secondRise"></div></div>
+            <div class="timer-btns">
+              <button class="btn-accent" data-action="start" data-timerid="secondRise">▶️ Démarrer</button>
+              <button data-action="pause" data-timerid="secondRise">⏸️ Pause</button>
+              <button data-action="reset" data-timerid="secondRise">🔄 Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer" data-timer="bake">
+          <div class="timer-top">
+            <div>
+              <div class="timer-title">Cuisson</div>
+              <div class="small">Cible : 28–32 min</div>
+            </div>
+            <div class="time" id="t_bake">00:30:00</div>
+          </div>
+          <div class="progress"><div class="bar" id="b_bake"></div></div>
+          <div class="timer-btns">
+            <button class="btn-accent" data-action="start" data-timerid="bake">▶️ Démarrer</button>
+            <button data-action="pause" data-timerid="bake">⏸️ Pause</button>
+            <button data-action="reset" data-timerid="bake">🔄 Réinitialiser</button>
+          </div>
+          <div class="note" style="margin-top:10px;">
+            <b>Option :</b> thermomètre → vise <b>93–95°C</b> au centre du pain. À la sortie : beurre fondu sur la croûte.
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin:6px 0 8px; font-size:1rem;">📝 Notes</h3>
+          <textarea id="notes" placeholder="Ex.: Pâte un peu collante → +1 c. à soupe de farine au pétrissage. Levée 1: 80 min (cuisine froide)."></textarea>
+          <p class="small" style="margin:8px 2px 0;">
+            Tes notes et ton avancement sont sauvegardés (localement sur ton appareil).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Étapes -->
+    <section class="card">
+      <h2>
+        <span>👨‍🍳 Étapes</span>
+        <small>pro</small>
+      </h2>
+      <div class="content">
+        <ul id="steps">
+          <li><label class="item"><input type="checkbox" data-key="st_1" />
+            <div class="txt"><div class="name">1) Activation <span class="badge">5–10 min</span></div>
+            <div class="meta">Mélange lait tiède + sucre + levure. Attends une mousse légère.</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_2" />
+            <div class="txt"><div class="name">2) Incorporation <span class="badge">3–5 min</span></div>
+            <div class="meta">Ajoute œuf (optionnel), beurre fondu, farine, puis sel (pas directement sur la levure au départ).</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_3" />
+            <div class="txt"><div class="name">3) Pétrissage (mie filante) <span class="badge">8–12 min</span></div>
+            <div class="meta">Pétris jusqu’au “test de la vitre” : un morceau s’étire fin et translucide sans déchirer.</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_4" />
+            <div class="txt"><div class="name">4) 1ʳᵉ levée <span class="badge">60–75 min</span></div>
+            <div class="meta">Bol huilé, couvert. La pâte doit doubler. (Minuterie “1ʳᵉ levée”.)</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_5" />
+            <div class="txt"><div class="name">5) Façonnage pro <span class="badge">5–8 min</span></div>
+            <div class="meta">Dégaze doucement, aplatis en rectangle, roule serré, couture dessous, moule beurré.</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_6" />
+            <div class="txt"><div class="name">6) 2ᵉ levée <span class="badge">45–60 min</span></div>
+            <div class="meta">La pâte doit dépasser légèrement le moule. (Minuterie “2ᵉ levée”.)</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_7" />
+            <div class="txt"><div class="name">7) Cuisson <span class="badge">28–32 min</span></div>
+            <div class="meta">Four 180°C. Option : vise 93–95°C interne. À la sortie, beurre fondu sur la croûte.</div></div></label></li>
+
+          <li><label class="item"><input type="checkbox" data-key="st_8" />
+            <div class="txt"><div class="name">8) Refroidissement <span class="badge">≥ 60 min</span></div>
+            <div class="meta">Laisse refroidir avant de trancher pour une mie plus stable et moelleuse.</div></div></label></li>
+        </ul>
+
+        <p class="note">
+          <b>Dépannage :</b> pâte trop collante → ajoute 1 c. à soupe de farine à la fois au pétrissage.
+          Pâte trop sèche → 1 c. à soupe de lait à la fois.
+        </p>
+      </div>
+    </section>
+
+    <!-- Bonus -->
+    <section class="card">
+      <h2>
+        <span>🔥 Bonus “niveau boulanger”</span>
+        <small>optionnel</small>
+      </h2>
+      <div class="content">
+        <p style="margin-top:0;">
+          <b>Autolyse :</b> mélange <b>farine + lait</b> seulement, repose <b>20–30 min</b>, puis ajoute levure, sucre, beurre, sel (et œuf).
+        </p>
+        <ul>
+          <li><label class="item"><input type="checkbox" data-key="opt_autolyse" />
+            <div class="txt"><div class="name">Je fais l’autolyse</div>
+            <div class="meta">20–30 min avant d’ajouter le reste</div></div></label></li>
+          <li><label class="item"><input type="checkbox" data-key="opt_butter_out" />
+            <div class="txt"><div class="name">Je badigeonne de beurre à la sortie</div>
+            <div class="meta">Croûte plus tendre, style pain ménage classique</div></div></label></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    <div>📌 Tout fonctionne hors-ligne. Les sauvegardes sont locales (sur ton navigateur/appareil).</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  const toast = (msg) => {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=> el.classList.remove("show"), 2400);
+  };
+
+  // ---------- Scaling (number of loaves) ----------
+  const LOAVES_KEY = "painMenage_v2_loaves";
+  function clampLoaves(n) {
+    n = Number(n);
+    if(!Number.isFinite(n)) return 1;
+    return Math.max(1, Math.round(n));
+  }
+  function formatQty(val, precision=2) {
+    // Trim trailing zeros
+    const s = val.toFixed(precision);
+    return s.replace(/\.00$/, "").replace(/(\.[0-9]*?)0+$/, "$1").replace(/\.$/, "");
+  }
+  function applyScaling(loaves) {
+    loaves = clampLoaves(loaves);
+    $("#loaves").value = loaves;
+    $("#loavesLabel").textContent = loaves;
+
+    $$(".qty").forEach(span => {
+      const base = Number(span.dataset.base);
+      const prec = span.dataset.precision ? Number(span.dataset.precision) : 0;
+      const scaled = base * loaves;
+      span.textContent = formatQty(scaled, Math.max(0, Math.min(4, prec || (base % 1 !== 0 ? 2 : 0))));
+    });
+
+    localStorage.setItem(LOAVES_KEY, String(loaves));
+  }
+
+  $("#btnApply").addEventListener("click", ()=> applyScaling($("#loaves").value));
+  $("#loaves").addEventListener("keydown", (e)=>{ if(e.key === "Enter") applyScaling($("#loaves").value); });
+
+  // ---------- Persistence ----------
+  const STORAGE_KEY = "painMenage_v2_state";
+  function getState(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { checks:{}, notes:"", timers:{} }; }
+    catch{ return { checks:{}, notes:"", timers:{} }; }
+  }
+  function setState(state){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function captureChecks(){
+    const checks = {};
+    $$('input[type="checkbox"][data-key]').forEach(cb => checks[cb.dataset.key] = cb.checked);
+    return checks;
+  }
+  function applyChecks(checks){
+    $$('input[type="checkbox"][data-key]').forEach(cb => {
+      if(cb.dataset.key in checks) cb.checked = !!checks[cb.dataset.key];
+    });
+  }
+
+  // ---------- Timers ----------
+  const DEFAULTS = { firstRise: 70*60, secondRise: 55*60, bake: 30*60 };
+  const timers = {
+    firstRise: { remaining: DEFAULTS.firstRise, total: DEFAULTS.firstRise, running:false, interval:null },
+    secondRise:{ remaining: DEFAULTS.secondRise, total: DEFAULTS.secondRise, running:false, interval:null },
+    bake:      { remaining: DEFAULTS.bake, total: DEFAULTS.bake, running:false, interval:null }
+  };
+
+  function fmt(sec){
+    sec = Math.max(0, Math.floor(sec));
+    const h = String(Math.floor(sec / 3600)).padStart(2,'0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2,'0');
+    const s = String(sec % 60).padStart(2,'0');
+    return `${h}:${m}:${s}`;
+  }
+  function renderTimer(id){
+    const t = timers[id];
+    $(`#t_${id}`).textContent = fmt(t.remaining);
+    const pct = t.total > 0 ? (1 - (t.remaining / t.total)) * 100 : 0;
+    $(`#b_${id}`).style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+  function saveTimersToState(state){
+    state.timers = {};
+    for(const id of Object.keys(timers)){
+      state.timers[id] = { remaining: timers[id].remaining, total: timers[id].total, running:false };
+    }
+  }
+  function loadTimersFromState(state){
+    if(!state.timers) return;
+    for(const id of Object.keys(timers)){
+      if(state.timers[id] && typeof state.timers[id].remaining === "number"){
+        timers[id].remaining = state.timers[id].remaining;
+        timers[id].total = state.timers[id].total ?? timers[id].total;
+        timers[id].running = false;
+        clearInterval(timers[id].interval);
+        timers[id].interval = null;
+        renderTimer(id);
+      }
+    }
+  }
+  function labelOf(id){ return ({firstRise:"1ʳᵉ levée", secondRise:"2ᵉ levée", bake:"Cuisson"})[id] || id; }
+  function doneTimer(id){
+    toast(`⏰ ${labelOf(id)} : terminé !`);
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.05;
+      o.connect(g); g.connect(ctx.destination); o.start();
+      setTimeout(()=>{ o.stop(); ctx.close(); }, 250);
+    }catch{}
+  }
+  function startTimer(id){
+    const t = timers[id];
+    if(t.running) return;
+    t.running = true;
+    t.interval = setInterval(()=>{
+      t.remaining -= 1;
+      renderTimer(id);
+      if(t.remaining <= 0){
+        pauseTimer(id);
+        t.remaining = 0;
+        renderTimer(id);
+        doneTimer(id);
+      }
+    }, 1000);
+  }
+  function pauseTimer(id){
+    const t = timers[id];
+    t.running = false;
+    if(t.interval) clearInterval(t.interval);
+    t.interval = null;
+  }
+  function resetTimer(id){
+    pauseTimer(id);
+    timers[id].remaining = timers[id].total;
+    renderTimer(id);
+  }
+  $$('[data-action][data-timerid]').forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const action = btn.dataset.action;
+      const id = btn.dataset.timerid;
+      if(action === "start") startTimer(id);
+      if(action === "pause") pauseTimer(id);
+      if(action === "reset") resetTimer(id);
+    });
+  });
+
+  // ---------- Buttons ----------
+  $("#btnSave").addEventListener("click", ()=>{
+    const state = getState();
+    state.checks = captureChecks();
+    state.notes = $("#notes").value || "";
+    saveTimersToState(state);
+    setState(state);
+    toast("✅ Avancement sauvegardé");
+  });
+  $("#btnLoad").addEventListener("click", ()=>{
+    const state = getState();
+    applyChecks(state.checks || {});
+    $("#notes").value = state.notes || "";
+    loadTimersFromState(state);
+    const savedLoaves = localStorage.getItem(LOAVES_KEY);
+    applyScaling(savedLoaves ? Number(savedLoaves) : 1);
+    toast("↩️ Avancement restauré");
+  });
+  $("#btnResetAll").addEventListener("click", ()=>{
+    if(!confirm("Réinitialiser toutes les cases, notes, minuteries et le nombre de pains ?")) return;
+    $$('input[type="checkbox"][data-key]').forEach(cb => cb.checked = false);
+    $("#notes").value = "";
+    for(const id of Object.keys(timers)){
+      pauseTimer(id);
+      timers[id].remaining = timers[id].total = DEFAULTS[id];
+      renderTimer(id);
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LOAVES_KEY);
+    applyScaling(1);
+    toast("🧼 Tout est réinitialisé");
+  });
+
+  // ---------- Autosave ----------
+  let noteT = null;
+  $("#notes").addEventListener("input", ()=>{
+    clearTimeout(noteT);
+    noteT = setTimeout(()=>{
+      const state = getState();
+      state.checks = captureChecks();
+      state.notes = $("#notes").value || "";
+      saveTimersToState(state);
+      setState(state);
+    }, 600);
+  });
+  $$('input[type="checkbox"][data-key]').forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const state = getState();
+      state.checks = captureChecks();
+      state.notes = $("#notes").value || "";
+      saveTimersToState(state);
+      setState(state);
+    });
+  });
+
+  // ---------- Init ----------
+  for(const id of Object.keys(timers)) renderTimer(id);
+  const state = getState();
+  applyChecks(state.checks || {});
+  $("#notes").value = state.notes || "";
+  loadTimersFromState(state);
+
+  const savedLoaves = localStorage.getItem(LOAVES_KEY);
+  applyScaling(savedLoaves ? Number(savedLoaves) : 1);
+})();
+</script>
+</body>
+</html>
